@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PageTurn — Library Borrowing System</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── TOKENS ─────────────────────────────────────── */
+:root {
+  --bg:        #f7f4ef;
+  --surface:   #ffffff;
+  --surface2:  #f0ece4;
+  --border:    #ddd7cc;
+  --ink:       #1c1712;
+  --ink2:      #6b5e4e;
+  --ink3:      #9e8f7f;
+  --amber:     #c07c2a;
+  --amber-bg:  #fdf0dc;
+  --green:     #3a6b3a;
+  --green-bg:  #dff0df;
+  --red:       #b03a3a;
+  --red-bg:    #f9e0e0;
+  --blue:      #2a5c8b;
+  --blue-bg:   #deeaf8;
+  --shelf:     #1e140a;
+  --shelf2:    #2d1f0e;
+  --gold:      #d4a832;
+  --display:   'Lora', Georgia, serif;
+  --body:      'Inter', system-ui, sans-serif;
+  --r:         12px;
+  --r-sm:      8px;
+  --sh:        0 2px 12px rgba(28,23,18,.08), 0 1px 3px rgba(28,23,18,.06);
+  --sh-md:     0 8px 32px rgba(28,23,18,.12), 0 2px 8px rgba(28,23,18,.08);
+  --sh-lg:     0 20px 60px rgba(28,23,18,.18);
+  --trans:     .2s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"] {
+  --bg:        #0f0c09;
+  --surface:   #1a1410;
+  --surface2:  #241c14;
+  --border:    #3a2f22;
+  --ink:       #f0ebe2;
+  --ink2:      #a89880;
+  --ink3:      #6e5e4a;
+  --amber-bg:  #2a1f08;
+  --green-bg:  #0e2010;
+  --red-bg:    #250e0e;
+  --blue-bg:   #0a1828;
+  --shelf:     #0a0704;
+  --shelf2:    #130e07;
+}
+
+/* ── RESET ──────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  transition:background var(--trans), color var(--trans);
+}
+button{font-family:var(--body);cursor:pointer}
+input,select{font-family:var(--body)}
+a{color:inherit;text-decoration:none}
+
+/* ── SCROLLBAR ──────────────────────────────────── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+/* ── HEADER ─────────────────────────────────────── */
+header{
+  background:var(--shelf);
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 1px 0 rgba(255,255,255,.06), 0 4px 20px rgba(0,0,0,.4);
+}
+.header-inner{
+  max-width:1280px;margin:0 auto;
+  display:flex;align-items:center;gap:1.5rem;
+  padding:.9rem 1.5rem;
+}
+.logo{display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+.logo-mark{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,var(--gold),#c07c2a);
+  border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;
+  box-shadow:0 2px 8px rgba(212,168,50,.35);
+}
+.logo-text{line-height:1}
+.logo-name{
+  font-family:var(--display);
+  font-size:1.15rem;color:#fff;
+  letter-spacing:.01em;
+}
+.logo-tag{font-size:.65rem;color:rgba(255,255,255,.45);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+
+/* Nav tabs */
+.nav-tabs{
+  display:flex;gap:.2rem;
+  background:rgba(255,255,255,.07);
+  border-radius:9px;padding:3px;
+  margin-left:.5rem;
+}
+.nav-tab{
+  padding:.42rem 1rem;
+  border:none;border-radius:7px;
+  background:transparent;
+  color:rgba(255,255,255,.55);
+  font-size:.83rem;font-weight:500;
+  transition:background var(--trans),color var(--trans);
+  white-space:nowrap;
+}
+.nav-tab:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.08)}
+.nav-tab.active{background:rgba(255,255,255,.15);color:#fff;font-weight:600}
+.nav-tab .tab-count{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--gold);color:var(--shelf);
+  font-size:.65rem;font-weight:700;
+  width:16px;height:16px;border-radius:99px;
+  margin-left:.35rem;
+  transition:transform .15s;
+}
+
+.header-right{margin-left:auto;display:flex;align-items:center;gap:.75rem}
+
+/* search */
+.header-search{
+  position:relative;
+  display:flex;align-items:center;
+}
+.header-search input{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:8px;
+  color:#fff;
+  padding:.42rem .85rem .42rem 2.1rem;
+  font-size:.83rem;outline:none;
+  width:200px;
+  transition:background var(--trans),border-color var(--trans),width var(--trans);
+  placeholder-color:rgba(255,255,255,.4);
+}
+.header-search input::placeholder{color:rgba(255,255,255,.4)}
+.header-search input:focus{background:rgba(255,255,255,.15);border-color:var(--gold);width:240px}
+.search-icon{position:absolute;left:.65rem;color:rgba(255,255,255,.4);font-size:.85rem;pointer-events:none}
+
+.icon-btn{
+  width:36px;height:36px;border:none;border-radius:8px;
+  background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;
+  transition:background var(--trans),color var(--trans);
+}
+.icon-btn:hover{background:rgba(255,255,255,.18);color:#fff}
+
+/* ── HERO ────────────────────────────────────────── */
+.hero{
+  background:linear-gradient(135deg, var(--shelf) 0%, var(--shelf2) 60%, #3a2810 100%);
+  padding:3rem 1.5rem 2.5rem;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 70% 50%, rgba(212,168,50,.12) 0%, transparent 60%);
+  pointer-events:none;
+}
+.hero-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:2rem}
+.hero-text{flex:1}
+.hero-eyebrow{
+  font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:.6rem;
+}
+.hero-title{
+  font-family:var(--display);
+  font-size:clamp(1.6rem, 3.5vw, 2.4rem);
+  color:#fff;line-height:1.2;margin-bottom:.7rem;
+}
+.hero-title em{color:var(--gold);font-style:italic}
+.hero-desc{font-size:.9rem;color:rgba(255,255,255,.55);line-height:1.6;max-width:460px}
+.hero-stats{
+  display:flex;gap:2rem;margin-top:1.8rem;flex-wrap:wrap;
+}
+.hero-stat{text-align:center}
+.hero-stat-num{
+  font-family:var(--display);font-size:1.8rem;font-weight:700;color:#fff;line-height:1;
+}
+.hero-stat-num span{color:var(--gold)}
+.hero-stat-label{font-size:.72rem;color:rgba(255,255,255,.45);margin-top:.25rem;letter-spacing:.06em;text-transform:uppercase}
+.hero-visual{
+  flex-shrink:0;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  opacity:.75;
+}
+.hero-book{
+  width:36px;height:56px;border-radius:3px 6px 6px 3px;
+  box-shadow:2px 2px 6px rgba(0,0,0,.4);
+  transition:transform .2s;
+}
+.hero-book:hover{transform:translateY(-4px)}
+
+/* ── MAIN ────────────────────────────────────────── */
+.main-wrap{max-width:1280px;margin:0 auto;padding:2rem 1.5rem 5rem}
+
+/* ── PAGE ────────────────────────────────────────── */
+.page{display:none;animation:fadeUp .25s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TOOLBAR ─────────────────────────────────────── */
+.toolbar{
+  display:flex;gap:.7rem;flex-wrap:wrap;
+  align-items:center;margin-bottom:1.6rem;
+}
+.toolbar-select{
+  border:1.5px solid var(--border);border-radius:var(--r-sm);
+  padding:.48rem .85rem;font-size:.83rem;
+  background:var(--surface);color:var(--ink);outline:none;
+  cursor:pointer;transition:border-color var(--trans);
+}
+.toolbar-select:focus{border-color:var(--amber)}
+.view-toggle{display:flex;background:var(--surface2);border-radius:var(--r-sm);padding:3px;gap:2px}
+.view-btn{
+  width:30px;height:30px;border:none;border-radius:6px;
+  background:transparent;color:var(--ink3);
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;
+  transition:background var(--trans),color var(--trans);
+}
+.view-btn.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+/* ── BOOK GRID ───────────────────────────────────── */
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.1rem}
+.book-grid.list-view{grid-template-columns:1fr}
+
+.book-card{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  box-shadow:var(--sh);
+  transition:transform var(--trans),box-shadow var(--trans),border-color var(--trans);
+  cursor:pointer;position:relative;
+}
+.book-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md);border-color:var(--amber)}
+.book-card:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* spine */
+.book-cover{
+  height:130px;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.book-cover::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.25));
+}
+.cover-emoji{font-size:2.8rem;z-index:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.avail-pill{
+  position:absolute;top:8px;right:8px;z-index:2;
+  font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:.18rem .55rem;border-radius:99px;
+}
+.avail-pill.yes{background:var(--green-bg);color:var(--green)}
+.avail-pill.no {background:var(--red-bg); color:var(--red)}
+
+.book-body{padding:.9rem;flex:1;display:flex;flex-direction:column;gap:.25rem}
+.book-genre-tag{
+  font-size:.64rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--amber);
+}
+.book-title{
+  font-family:var(--display);font-size:.95rem;line-height:1.3;
+  color:var(--ink);font-weight:500;
+}
+.book-author{font-size:.78rem;color:var(--ink2)}
+.book-rating{font-size:.75rem;color:var(--gold);margin-top:.15rem}
+
+.book-footer{
+  padding:.65rem .9rem .9rem;
+  border-top:1px solid var(--border);
+  display:flex;gap:.5rem;
+}
+.btn-borrow{
+  flex:1;padding:.48rem;border:none;border-radius:7px;
+  font-size:.8rem;font-weight:600;
+  transition:background var(--trans),opacity var(--trans),transform .1s;
+}
+.btn-borrow:active{transform:scale(.97)}
+.btn-borrow.can{background:var(--amber);color:#fff}
+.btn-borrow.can:hover{background:#a96820}
+.btn-borrow.no{background:var(--red-bg);color:var(--red);cursor:not-allowed}
+.btn-info{
+  width:32px;height:32px;border:1.5px solid var(--border);border-radius:7px;
+  background:var(--surface);color:var(--ink2);font-size:.85rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background var(--trans),border-color var(--trans);
+}
+.btn-info:hover{background:var(--surface2);border-color:var(--amber);color:var(--amber)}
+
+/* list view card */
+.book-grid.list-view .book-card{flex-direction:row;align-items:center}
+.book-grid.list-view .book-cover{width:70px;height:70px;flex-shrink:0;border-radius:0}
+.book-grid.list-view .book-body{flex:1;padding:.75rem 1rem}
+.book-grid.list-view .book-footer{border-top:none;border-left:1px solid var(--border);padding:.7rem;flex-direction:column;width:130px;flex-shrink:0}
+
+/* ── DETAIL PANEL ────────────────────────────────── */
+.panel-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(10,8,5,.6);backdrop-filter:blur(4px);
+  z-index:300;
+  animation:fadeIn .2s ease;
+}
+.panel-overlay.open{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.detail-panel{
+  position:fixed;right:0;top:0;bottom:0;
+  width:min(440px,100vw);
+  background:var(--surface);
+  box-shadow:var(--sh-lg);
+  z-index:301;
+  display:flex;flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+}
+.detail-panel.open{transform:translateX(0)}
+.panel-header{
+  background:linear-gradient(135deg,var(--shelf),var(--shelf2));
+  padding:1.8rem 1.5rem 1.5rem;
+  position:relative;
+}
+.panel-close{
+  position:absolute;top:1rem;right:1rem;
+  width:32px;height:32px;border:none;border-radius:50%;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:background var(--trans);cursor:pointer;
+}
+.panel-close:hover{background:rgba(255,255,255,.2);color:#fff}
+.panel-cover{
+  width:70px;height:100px;border-radius:6px;
+  margin-bottom:1rem;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.6rem;
+  box-shadow:4px 4px 16px rgba(0,0,0,.4);
+}
+.panel-genre{font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem}
+.panel-title{font-family:var(--display);font-size:1.25rem;color:#fff;line-height:1.3;margin-bottom:.25rem}
+.panel-author{font-size:.85rem;color:rgba(255,255,255,.6)}
+.panel-body{padding:1.5rem;overflow-y:auto;flex:1}
+.panel-row{display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.panel-row:last-of-type{border-bottom:none}
+.panel-row-label{color:var(--ink2);font-weight:500}
+.panel-row-val{color:var(--ink);font-weight:600;text-align:right}
+.panel-desc{font-size:.85rem;color:var(--ink2);line-height:1.65;margin:1rem 0}
+.panel-rating{font-size:1.2rem;color:var(--gold);margin:.5rem 0}
+.panel-actions{padding:1.2rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:.7rem}
+.btn-primary{
+  flex:1;padding:.65rem;border:none;border-radius:var(--r-sm);
+  font-size:.88rem;font-weight:600;
+  transition:background var(--trans),transform .1s;
+}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary.borrow{background:var(--amber);color:#fff}
+.btn-primary.borrow:hover{background:#a96820}
+.btn-primary.unavail{background:var(--red-bg);color:var(--red);cursor:not-allowed}
+.btn-primary.return{background:var(--green-bg);color:var(--green)}
+.btn-primary.return:hover{background:#c2dfc2}
+
+/* ── BORROW MODAL ────────────────────────────────── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(10,8,5,.65);backdrop-filter:blur(4px);
+  z-index:400;align-items:center;justify-content:center;
+  padding:1rem;
+  animation:fadeIn .2s ease;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--surface);border-radius:16px;
+  padding:2rem;width:100%;max-width:400px;
+  box-shadow:var(--sh-lg);
+  animation:popIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.88) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.4rem}
+.modal-cover{
+  width:50px;height:70px;border-radius:6px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;
+  box-shadow:2px 3px 10px rgba(0,0,0,.15);
+}
+.modal h2{font-family:var(--display);font-size:1.2rem;color:var(--ink);margin-bottom:.2rem}
+.modal-sub{font-size:.8rem;color:var(--ink2);line-height:1.4}
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:.78rem;font-weight:600;color:var(--ink2);margin-bottom:.35rem;letter-spacing:.02em}
+.form-input{
+  width:100%;border:1.5px solid var(--border);border-radius:var(--r-sm);
+  padding:.6rem .85rem;font-size:.88rem;color:var(--ink);
+  background:var(--bg);outline:none;
+  transition:border-color var(--trans),box-shadow var(--trans);
+}
+.form-input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(192,124,42,.12)}
+.form-input.error{border-color:var(--red);animation:shake .3s ease}
+.form-hint{font-size:.72rem;color:var(--ink3);margin-top:.3rem}
+.due-preview{
+  background:var(--amber-bg);border-radius:var(--r-sm);
+  padding:.65rem 1rem;font-size:.82rem;color:var(--amber);
+  margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;
+}
+.modal-actions{display:flex;gap:.7rem;margin-top:.5rem}
+.btn-cancel{
+  padding:.6rem 1.1rem;border:1.5px solid var(--border);border-radius:var(--r-sm);
+  background:var(--surface);color:var(--ink2);font-size:.85rem;font-weight:500;
+  transition:background var(--trans),border-color var(--trans);
+}
+.btn-cancel:hover{background:var(--surface2);border-color:var(--ink3)}
+.btn-confirm{
+  flex:1;padding:.6rem;border:none;border-radius:var(--r-sm);
+  background:var(--amber);color:#fff;font-size:.85rem;font-weight:600;
+  transition:background var(--trans),transform .1s;
+}
+.btn-confirm:hover{background:#a96820}
+.btn-confirm:active{transform:scale(.97)}
+
+/* ── MY BOOKS ────────────────────────────────────── */
+.borrow-cards{display:flex;flex-direction:column;gap:.9rem}
+.borrow-card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:1.1rem 1.2rem;
+  display:flex;align-items:center;gap:1rem;
+  box-shadow:var(--sh);
+  transition:box-shadow var(--trans),border-color var(--trans);
+}
+.borrow-card:hover{box-shadow:var(--sh-md);border-color:var(--border)}
+.borrow-card-icon{
+  width:52px;height:52px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.7rem;
+}
+.borrow-card-info{flex:1;min-width:0}
+.borrow-card-title{font-family:var(--display);font-size:.95rem;color:var(--ink)}
+.borrow-card-author{font-size:.78rem;color:var(--ink2);margin:.1rem 0}
+.borrow-card-who{font-size:.73rem;color:var(--ink3)}
+.due-chip{
+  flex-shrink:0;font-size:.73rem;font-weight:600;
+  padding:.28rem .7rem;border-radius:99px;
+  white-space:nowrap;
+}
+.due-chip.ok{background:var(--green-bg);color:var(--green)}
+.due-chip.warn{background:#fef3c7;color:#92400e}
+.due-chip.over{background:var(--red-bg);color:var(--red)}
+.btn-return{
+  flex-shrink:0;padding:.45rem .9rem;border:none;border-radius:var(--r-sm);
+  background:var(--green-bg);color:var(--green);
+  font-size:.78rem;font-weight:600;
+  transition:background var(--trans);
+}
+.btn-return:hover{background:#c2dfc2}
+
+/* ── HISTORY ─────────────────────────────────────── */
+.history-wrap{background:var(--surface);border-radius:var(--r);overflow:hidden;border:1.5px solid var(--border);box-shadow:var(--sh)}
+.history-tbl{width:100%;border-collapse:collapse}
+.history-tbl th{
+  background:var(--shelf);color:rgba(255,255,255,.7);
+  font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:.8rem 1rem;text-align:left;
+}
+.history-tbl td{
+  padding:.8rem 1rem;font-size:.84rem;border-bottom:1px solid var(--border);
+  color:var(--ink);vertical-align:middle;
+}
+.history-tbl tr:last-child td{border-bottom:none}
+.history-tbl tbody tr{transition:background var(--trans)}
+.history-tbl tbody tr:hover td{background:var(--surface2)}
+.chip{
+  display:inline-flex;align-items:center;gap:.3rem;
+  padding:.22rem .6rem;border-radius:99px;font-size:.71rem;font-weight:600;
+}
+.chip.active{background:var(--amber-bg);color:var(--amber)}
+.chip.done{background:var(--green-bg);color:var(--green)}
+
+/* ── STATS GRID ──────────────────────────────────── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.stat-card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:1.2rem 1.3rem;
+  box-shadow:var(--sh);
+  display:flex;align-items:center;gap:1rem;
+}
+.stat-icon{
+  width:44px;height:44px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+}
+.stat-num{font-family:var(--display);font-size:1.8rem;line-height:1;color:var(--ink)}
+.stat-label{font-size:.73rem;color:var(--ink3);margin-top:.2rem}
+
+/* ── SECTION HEADER ──────────────────────────────── */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.sec-title{font-family:var(--display);font-size:1.5rem;color:var(--ink)}
+.result-count{font-size:.8rem;color:var(--ink3)}
+
+/* ── EMPTY STATE ─────────────────────────────────── */
+.empty{
+  text-align:center;padding:4rem 1rem;color:var(--ink3);
+  grid-column:1/-1;
+}
+.empty-icon{font-size:3.5rem;margin-bottom:.8rem;opacity:.6}
+.empty h3{font-family:var(--display);font-size:1.2rem;color:var(--ink2);margin-bottom:.4rem}
+.empty p{font-size:.85rem;line-height:1.6}
+
+/* ── TOAST ───────────────────────────────────────── */
+#toast-wrap{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast{
+  background:var(--shelf);color:#fff;
+  padding:.65rem 1.1rem;border-radius:10px;
+  font-size:.83rem;font-weight:500;
+  box-shadow:var(--sh-md);
+  display:flex;align-items:center;gap:.5rem;
+  pointer-events:all;
+  animation:toastIn .3s cubic-bezier(.34,1.56,.64,1) both;
+  min-width:220px;max-width:340px;
+}
+.toast.out{animation:toastOut .25s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px) scale(.9)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px) scale(.9)}}
+.toast-icon{font-size:1rem;flex-shrink:0}
+.toast-close{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:.9rem;padding:0 0 0 .4rem}
+.toast-close:hover{color:#fff}
+
+/* ── ANIMATIONS ──────────────────────────────────── */
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* ── OVERDUE BANNER ──────────────────────────────── */
+.overdue-banner{
+  background:var(--red-bg);border:1.5px solid var(--red);
+  border-radius:var(--r);padding:.8rem 1.2rem;
+  display:flex;align-items:center;gap:.7rem;
+  margin-bottom:1.4rem;font-size:.85rem;color:var(--red);
+}
+
+/* ── RESPONSIVE ──────────────────────────────────── */
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .hero-visual{display:none}
+}
+@media(max-width:640px){
+  .hero-stats{gap:1.2rem}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-tab span:not(.tab-count){display:none}
+  .header-search{display:none}
+  .history-tbl th:nth-child(3),.history-tbl td:nth-child(3),
+  .history-tbl th:nth-child(4),.history-tbl td:nth-child(4){display:none}
+  .book-grid.list-view .book-cover{display:none}
+}
+@media(max-width:440px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat-card{flex-direction:column;text-align:center;gap:.4rem;padding:.9rem}
+  .borrow-card{flex-wrap:wrap}
+  .due-chip,.btn-return{flex-shrink:0}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">📚</div>
+      <div class="logo-text">
+        <div class="logo-name">PageTurn</div>
+        <div class="logo-tag">Public Library</div>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-catalog"  onclick="showPage('catalog')">🗂 Catalog</button>
+      <button class="nav-tab"        id="tab-borrowed" onclick="showPage('borrowed')">📖 My Books<span class="tab-count" id="tc-borrowed">0</span></button>
+      <button class="nav-tab"        id="tab-history"  onclick="showPage('history')">🕐 History</button>
+    </div>
+
+    <div class="header-right">
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="headerSearch" placeholder="Search books…" oninput="onHeaderSearch()" autocomplete="off"/>
+      </div>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero" id="heroSection">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">PageTurn Library System</div>
+      <h1 class="hero-title">Borrow books.<br><em>Discover worlds.</em></h1>
+      <p class="hero-desc">Browse our collection, borrow with a tap, and track every book in your reading journey — all in one place.</p>
+      <div class="hero-stats" id="heroStats"></div>
+    </div>
+    <div class="hero-visual" id="heroVisual"></div>
+  </div>
+</div>
+
+<!-- PANELS & MODALS -->
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="panel-header">
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-cover" id="panelCover"></div>
+    <div class="panel-genre" id="panelGenre"></div>
+    <div class="panel-title" id="panelTitle"></div>
+    <div class="panel-author" id="panelAuthor"></div>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+  <div class="panel-actions" id="panelActions"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-cover" id="mCover"></div>
+      <div>
+        <h2 id="mTitle">Borrow Book</h2>
+        <div class="modal-sub" id="mSub"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="fName">Full Name</label>
+      <input class="form-input" id="fName" placeholder="e.g. Maria Santos" autocomplete="name"/>
+      <div class="form-hint">Your name as registered in the library</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="fId">Library Card No.</label>
+      <input class="form-input" id="fId" placeholder="e.g. LIB-2024-001"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="fDays">Loan Period</label>
+      <select class="form-input" id="fDays" onchange="updateDuePreview()">
+        <option value="7">7 days — Short loan</option>
+        <option value="14" selected>14 days — Standard loan</option>
+        <option value="21">21 days — Extended loan</option>
+      </select>
+    </div>
+    <div class="due-preview" id="duePreview">📅 Due date: —</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmBorrow()">✓ Confirm Borrow</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-wrap"></div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+
+  <!-- CATALOG -->
+  <div id="page-catalog" class="page active">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="sec-head">
+      <h2 class="sec-title">Book Catalog</h2>
+      <span class="result-count" id="resultCount"></span>
+    </div>
+    <div class="toolbar">
+      <select class="toolbar-select" id="filterGenre" onchange="renderCatalog()">
+        <option value="all">All Genres</option>
+      </select>
+      <select class="toolbar-select" id="filterStatus" onchange="renderCatalog()">
+        <option value="all">All Books</option>
+        <option value="available">Available only</option>
+        <option value="borrowed">Currently borrowed</option>
+      </select>
+      <select class="toolbar-select" id="sortBy" onchange="renderCatalog()">
+        <option value="title">Sort: Title A–Z</option>
+        <option value="author">Sort: Author</option>
+        <option value="year">Sort: Year</option>
+        <option value="rating">Sort: Rating</option>
+      </select>
+      <div class="view-toggle" style="margin-left:auto">
+        <button class="view-btn active" id="gridBtn" onclick="setView('grid')" title="Grid view">⊞</button>
+        <button class="view-btn" id="listBtn" onclick="setView('list')" title="List view">☰</button>
+      </div>
+    </div>
+    <div class="book-grid" id="bookGrid"></div>
+  </div>
+
+  <!-- MY BOOKS -->
+  <div id="page-borrowed" class="page">
+    <div class="sec-head">
+      <h2 class="sec-title">My Borrowed Books</h2>
+    </div>
+    <div id="overdueBanner"></div>
+    <div class="borrow-cards" id="borrowedList"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="page-history" class="page">
+    <div class="sec-head">
+      <h2 class="sec-title">Borrowing History</h2>
+      <span class="result-count" id="histCount"></span>
+    </div>
+    <div class="history-wrap">
+      <table class="history-tbl">
+        <thead>
+          <tr>
+            <th>Book</th>
+            <th>Borrower</th>
+            <th>Borrowed</th>
+            <th>Returned</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main-wrap -->
+
+<script>
+/* ═══ DATA ══════════════════════════════════════════ */
+const BOOKS = [
+  {id:1, title:"Noli Me Tangere",               author:"José Rizal",           genre:"Classic",     year:1887, pages:384, isbn:"978-0-14-310559-0", color:"#7B3B1A", emoji:"📖", rating:4.7, desc:"José Rizal's landmark novel exposes the abuses of Spanish colonial rule in the Philippines through the eyes of Crisostomo Ibarra."},
+  {id:2, title:"El Filibusterismo",              author:"José Rizal",           genre:"Classic",     year:1891, pages:310, isbn:"978-0-14-310560-6", color:"#5C2E10", emoji:"📕", rating:4.6, desc:"The darker sequel to Noli Me Tangere, following Simoun as he plots revenge against colonial oppressors."},
+  {id:3, title:"The Great Gatsby",               author:"F. Scott Fitzgerald",  genre:"Fiction",     year:1925, pages:180, isbn:"978-0-7432-7356-5", color:"#1a5f7a", emoji:"🟦", rating:4.3, desc:"A lyrical portrait of the Jazz Age and the American Dream, told through Nick Carraway's eyes on Long Island."},
+  {id:4, title:"To Kill a Mockingbird",          author:"Harper Lee",           genre:"Fiction",     year:1960, pages:281, isbn:"978-0-06-112008-4", color:"#3a5a2a", emoji:"📗", rating:4.8, desc:"Scout Finch's childhood in Alabama becomes a powerful exploration of racial injustice and moral growth."},
+  {id:5, title:"1984",                           author:"George Orwell",        genre:"Sci-Fi",      year:1949, pages:328, isbn:"978-0-452-28423-4", color:"#1a1a2e", emoji:"⬛", rating:4.7, desc:"Winston Smith struggles for individuality in a totalitarian surveillance state run by the omniscient Big Brother."},
+  {id:6, title:"Sapiens",                        author:"Yuval Noah Harari",    genre:"Non-Fiction", year:2011, pages:443, isbn:"978-0-06-231609-7", color:"#b87333", emoji:"🌍", rating:4.4, desc:"A sweeping history of humankind from the Stone Age through the present, exploring how Homo sapiens came to rule Earth."},
+  {id:7, title:"The Alchemist",                  author:"Paulo Coelho",         genre:"Fiction",     year:1988, pages:197, isbn:"978-0-06-231500-7", color:"#8B6914", emoji:"✨", rating:4.5, desc:"A shepherd boy travels from Spain to Egypt following his Personal Legend in this beloved philosophical fable."},
+  {id:8, title:"Brave New World",                author:"Aldous Huxley",        genre:"Sci-Fi",      year:1932, pages:311, isbn:"978-0-06-085052-4", color:"#4B3A8A", emoji:"🔮", rating:4.3, desc:"A dystopian world where citizens are engineered and conditioned for happiness — at the cost of freedom and truth."},
+  {id:9, title:"Pride and Prejudice",            author:"Jane Austen",          genre:"Classic",     year:1813, pages:432, isbn:"978-0-14-143951-8", color:"#7A3A5A", emoji:"💜", rating:4.6, desc:"Elizabeth Bennet navigates love, society, and pride in Regency England in Austen's most celebrated comedy of manners."},
+  {id:10,title:"Atomic Habits",                  author:"James Clear",          genre:"Self-Help",   year:2018, pages:320, isbn:"978-0-7352-1129-2", color:"#1A5A4A", emoji:"⚡", rating:4.8, desc:"A practical framework for building good habits and breaking bad ones, rooted in the science of tiny improvements."},
+  {id:11,title:"Harry Potter & Sorcerer's Stone",author:"J.K. Rowling",         genre:"Fantasy",     year:1997, pages:309, isbn:"978-0-590-35340-3", color:"#7A1A1A", emoji:"🧙", rating:4.9, desc:"An orphan boy discovers he's a wizard and embarks on his first year at Hogwarts School of Witchcraft and Wizardry."},
+  {id:12,title:"Dune",                           author:"Frank Herbert",        genre:"Sci-Fi",      year:1965, pages:688, isbn:"978-0-441-17271-9", color:"#8B6914", emoji:"🏜️", rating:4.7, desc:"Paul Atreides navigates political intrigue and ecological mysticism on the desert planet Arrakis in this sci-fi epic."},
+  {id:13,title:"The Midnight Library",           author:"Matt Haig",            genre:"Fiction",     year:2020, pages:304, isbn:"978-0-525-55947-4", color:"#1A3A5A", emoji:"🌌", rating:4.4, desc:"Nora Seed discovers a library between life and death where each book offers a chance to live a different life."},
+  {id:14,title:"Thinking, Fast and Slow",        author:"Daniel Kahneman",      genre:"Non-Fiction", year:2011, pages:499, isbn:"978-0-374-27563-1", color:"#2A4A6A", emoji:"🧠", rating:4.5, desc:"Nobel laureate Kahneman explores the two systems driving the way we think — fast, intuitive thinking and slow, deliberate reasoning."},
+  {id:15,title:"The Hobbit",                     author:"J.R.R. Tolkien",       genre:"Fantasy",     year:1937, pages:310, isbn:"978-0-547-92822-7", color:"#2A5A1A", emoji:"🌿", rating:4.8, desc:"Bilbo Baggins, a homebody hobbit, is swept into a grand adventure with dwarves and a wizard to reclaim a mountain treasure."},
+  {id:16,title:"Rich Dad Poor Dad",              author:"Robert T. Kiyosaki",   genre:"Self-Help",   year:1997, pages:336, isbn:"978-1-6125-8015-4", color:"#5A3A1A", emoji:"💰", rating:4.2, desc:"Using two father figures as contrasting examples, Kiyosaki challenges conventional wisdom about money and financial literacy."},
+  {id:17,title:"Crime and Punishment",           author:"Fyodor Dostoevsky",    genre:"Classic",     year:1866, pages:545, isbn:"978-0-14-305814-5", color:"#3A1A1A", emoji:"🔪", rating:4.6, desc:"A destitute student murders a pawnbroker, then is consumed by guilt and paranoia in pre-revolutionary St. Petersburg."},
+  {id:18,title:"The Silent Patient",             author:"Alex Michaelides",     genre:"Thriller",    year:2019, pages:336, isbn:"978-1-250-30169-8", color:"#1A2A3A", emoji:"🤫", rating:4.3, desc:"A famous painter shoots her husband and never speaks again — until a criminal psychotherapist becomes obsessed with uncovering why."},
+  {id:19,title:"Born a Crime",                   author:"Trevor Noah",          genre:"Non-Fiction", year:2016, pages:289, isbn:"978-0-399-58838-5", color:"#4A1A6A", emoji:"🌈", rating:4.8, desc:"Trevor Noah's memoir about growing up mixed-race in apartheid South Africa, told with humor and unflinching honesty."},
+  {id:20,title:"The Hitchhiker's Guide to the Galaxy", author:"Douglas Adams", genre:"Sci-Fi",      year:1979, pages:224, isbn:"978-0-345-39180-3", color:"#1A4A3A", emoji:"🚀", rating:4.7, desc:"Arthur Dent is whisked off Earth moments before its demolition to make way for a hyperspace bypass — the universe awaits."},
+];
+
+/* ═══ STATE ═════════════════════════════════════════ */
+let state = (() => {
+  try { const s = localStorage.getItem('pt2_state'); if(s) return JSON.parse(s); } catch(e){}
+  return { borrowed:[], history:[] };
+})();
+
+function save() { try { localStorage.setItem('pt2_state', JSON.stringify(state)); } catch(e){} }
+
+let currentView = 'grid';
+let pendingBookId = null;
+let searchQ = '';
+
+/* ═══ NAV ═══════════════════════════════════════════ */
+function showPage(name) {
+  ['catalog','borrowed','history'].forEach((p,i) => {
+    document.getElementById('page-'+p).classList.toggle('active', p===name);
+    document.getElementById('tab-'+p).classList.toggle('active', p===name);
+  });
+  document.getElementById('heroSection').style.display = name==='catalog' ? '' : 'none';
+  if (name==='catalog')  { renderStats(); renderCatalog(); }
+  if (name==='borrowed') renderBorrowed();
+  if (name==='history')  renderHistory();
+  updateTabCounts();
+}
+function updateTabCounts() {
+  document.getElementById('tc-borrowed').textContent = state.borrowed.length;
+}
+
+/* ═══ THEME ══════════════════════════════════════════ */
+function toggleTheme() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = dark ? '🌙' : '☀️';
+}
+
+/* ═══ STATS ══════════════════════════════════════════ */
+function renderStats() {
+  const total = BOOKS.length;
+  const bIds  = new Set(state.borrowed.map(b=>b.bookId));
+  const avail = total - bIds.size;
+  const hist  = state.history.length;
+  const overdue = state.borrowed.filter(b => new Date(b.dueDate) < new Date()).length;
+
+  document.getElementById('statsGrid').innerHTML = [
+    {icon:'📚', bg:'#f0e8d8', num:total,   label:'Total Books'},
+    {icon:'✅', bg:'#dff0df', num:avail,   label:'Available'},
+    {icon:'📤', bg:'#fdf0dc', num:bIds.size,label:'Borrowed Out'},
+    {icon:'📋', bg:'#deeaf8', num:hist,    label:'Total Transactions'},
+  ].map(s=>`
+    <div class="stat-card">
+      <div class="stat-icon" style="background:${s.bg}">${s.icon}</div>
+      <div>
+        <div class="stat-num">${s.num}</div>
+        <div class="stat-label">${s.label}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Hero stats
+  document.getElementById('heroStats').innerHTML = [
+    {num:total,     label:'Books'},
+    {num:avail,     label:'Available Now'},
+    {num:hist,      label:'Times Borrowed'},
+  ].map(s=>`
+    <div class="hero-stat">
+      <div class="hero-stat-num"><span>${s.num}</span></div>
+      <div class="hero-stat-label">${s.label}</div>
+    </div>
+  `).join('');
+
+  // Hero visual
+  const colors = BOOKS.slice(0,9).map(b=>b.color);
+  document.getElementById('heroVisual').innerHTML = colors.map(c=>
+    `<div class="hero-book" style="background:linear-gradient(135deg,${c},${c}cc)"></div>`
+  ).join('');
+}
+
+/* ═══ CATALOG ════════════════════════════════════════ */
+function populateFilters() {
+  const genres = [...new Set(BOOKS.map(b=>b.genre))].sort();
+  document.getElementById('filterGenre').innerHTML =
+    '<option value="all">All Genres</option>' +
+    genres.map(g=>`<option value="${g}">${g}</option>`).join('');
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('bookGrid').classList.toggle('list-view', v==='list');
+  document.getElementById('gridBtn').classList.toggle('active', v==='grid');
+  document.getElementById('listBtn').classList.toggle('active', v==='list');
+}
+
+function onHeaderSearch() {
+  searchQ = document.getElementById('headerSearch').value.toLowerCase();
+  if (document.getElementById('page-catalog').classList.contains('active')) renderCatalog();
+}
+
+function stars(r) {
+  const full = Math.floor(r), half = r%1>=.5;
+  return '★'.repeat(full) + (half?'½':'') + ' ' + r.toFixed(1);
+}
+
+function renderCatalog() {
+  const q      = searchQ || document.getElementById('headerSearch').value.toLowerCase();
+  const genre  = document.getElementById('filterGenre').value;
+  const status = document.getElementById('filterStatus').value;
+  const sort   = document.getElementById('sortBy').value;
+  const bIds   = new Set(state.borrowed.map(b=>b.bookId));
+
+  let books = BOOKS.filter(b=>{
+    const mq = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.genre.toLowerCase().includes(q) || b.desc.toLowerCase().includes(q);
+    const mg = genre==='all' || b.genre===genre;
+    const isBorrowed = bIds.has(b.id);
+    const ms = status==='all' || (status==='available' && !isBorrowed) || (status==='borrowed' && isBorrowed);
+    return mq && mg && ms;
+  });
+
+  books.sort((a,b)=>{
+    if(sort==='title')  return a.title.localeCompare(b.title);
+    if(sort==='author') return a.author.localeCompare(b.author);
+    if(sort==='year')   return a.year - b.year;
+    if(sort==='rating') return b.rating - a.rating;
+    return 0;
+  });
+
+  document.getElementById('resultCount').textContent = `${books.length} book${books.length!==1?'s':''}`;
+
+  const grid = document.getElementById('bookGrid');
+  grid.className = 'book-grid' + (currentView==='list' ? ' list-view' : '');
+
+  if(!books.length){
+    grid.innerHTML = `<div class="empty">
+      <div class="empty-icon">📭</div>
+      <h3>No books match your search</h3>
+      <p>Try different keywords or clear the filters.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = books.map(b=>{
+    const borrowed = bIds.has(b.id);
+    return `
+    <div class="book-card" tabindex="0" onclick="openPanel(${b.id})" onkeydown="if(event.key==='Enter')openPanel(${b.id})">
+      <div class="book-cover" style="background:linear-gradient(145deg,${b.color}22,${b.color}44)">
+        <span class="cover-emoji">${b.emoji}</span>
+        <span class="avail-pill ${borrowed?'no':'yes'}">${borrowed?'Borrowed':'Available'}</span>
+      </div>
+      <div class="book-body">
+        <div class="book-genre-tag">${b.genre}</div>
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author} · ${b.year}</div>
+        <div class="book-rating">${stars(b.rating)}</div>
+      </div>
+      <div class="book-footer">
+        <button class="btn-borrow ${borrowed?'no':'can'}"
+          onclick="event.stopPropagation();${borrowed?'':'openModal('+b.id+')'}"
+          ${borrowed?'disabled':''}>${borrowed?'Unavailable':'Borrow'}</button>
+        <button class="btn-info" onclick="event.stopPropagation();openPanel(${b.id})" title="Details">ℹ</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══ DETAIL PANEL ═══════════════════════════════════ */
+function openPanel(id) {
+  const b = BOOKS.find(x=>x.id===id);
+  const bIds = new Set(state.borrowed.map(x=>x.bookId));
+  const borrowed = bIds.has(id);
+  const borrowRecord = state.borrowed.find(x=>x.bookId===id);
+
+  document.getElementById('panelCover').style.cssText   = `background:linear-gradient(145deg,${b.color}33,${b.color}55)`;
+  document.getElementById('panelCover').textContent      = b.emoji;
+  document.getElementById('panelGenre').textContent      = b.genre;
+  document.getElementById('panelTitle').textContent      = b.title;
+  document.getElementById('panelAuthor').textContent     = `by ${b.author}`;
+
+  const due = borrowRecord ? fmt(new Date(borrowRecord.dueDate)) : null;
+
+  document.getElementById('panelBody').innerHTML = `
+    <div class="panel-rating">${stars(b.rating)}</div>
+    <p class="panel-desc">${b.desc}</p>
+    ${[
+      ['Year Published', b.year],
+      ['Pages', b.pages + ' pages'],
+      ['Genre', b.genre],
+      ['ISBN', b.isbn],
+      ['Status', borrowed ? `<span style="color:var(--red)">Borrowed</span>` : `<span style="color:var(--green)">Available</span>`],
+      ...(due ? [['Due Date', due]] : []),
+      ...(borrowRecord ? [['Borrower', borrowRecord.borrower]] : []),
+    ].map(([l,v])=>`<div class="panel-row"><span class="panel-row-label">${l}</span><span class="panel-row-val">${v}</span></div>`).join('')}
+  `;
+
+  document.getElementById('panelActions').innerHTML = borrowed
+    ? `<button class="btn-primary unavail" disabled>Currently Borrowed</button>`
+    : `<button class="btn-primary borrow" onclick="closePanel();openModal(${id})">📚 Borrow This Book</button>`;
+
+  document.getElementById('panelOverlay').classList.add('open');
+  document.getElementById('detailPanel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePanel() {
+  document.getElementById('panelOverlay').classList.remove('open');
+  document.getElementById('detailPanel').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ═══ BORROW MODAL ═══════════════════════════════════ */
+function openModal(id) {
+  pendingBookId = id;
+  const b = BOOKS.find(x=>x.id===id);
+  document.getElementById('mCover').style.cssText = `background:linear-gradient(145deg,${b.color}33,${b.color}55)`;
+  document.getElementById('mCover').textContent    = b.emoji;
+  document.getElementById('mTitle').textContent    = 'Borrow Book';
+  document.getElementById('mSub').textContent      = `"${b.title}" · ${b.author}`;
+  document.getElementById('fName').value = '';
+  document.getElementById('fId').value   = '';
+  document.getElementById('fDays').value = '14';
+  document.getElementById('fName').classList.remove('error');
+  document.getElementById('fId').classList.remove('error');
+  updateDuePreview();
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(()=>document.getElementById('fName').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  pendingBookId = null;
+}
+
+function updateDuePreview() {
+  const days = parseInt(document.getElementById('fDays').value);
+  const due  = new Date(); due.setDate(due.getDate()+days);
+  document.getElementById('duePreview').textContent = `📅 Due date: ${fmt(due)} (${days} days)`;
+}
+
+function confirmBorrow() {
+  const name = document.getElementById('fName').value.trim();
+  const idNo = document.getElementById('fId').value.trim();
+  let ok = true;
+  if(!name){ document.getElementById('fName').classList.add('error'); ok=false; }
+  else { document.getElementById('fName').classList.remove('error'); }
+  if(!idNo){ document.getElementById('fId').classList.add('error'); ok=false; }
+  else { document.getElementById('fId').classList.remove('error'); }
+  if(!ok) return;
+
+  const days    = parseInt(document.getElementById('fDays').value);
+  const today   = new Date();
+  const dueDate = new Date(); dueDate.setDate(today.getDate()+days);
+  const book    = BOOKS.find(b=>b.id===pendingBookId);
+
+  state.borrowed.push({ bookId:pendingBookId, borrower:name, borrowerId:idNo,
+    borrowedDate:today.toISOString(), dueDate:dueDate.toISOString() });
+  state.history.push({ bookId:pendingBookId, title:book.title, author:book.author,
+    borrower:name, borrowerId:idNo, borrowedDate:today.toISOString(), returnedDate:null });
+  save();
+  closeModal();
+  toast('📚', `"${book.title}" borrowed — due ${fmt(dueDate)}`);
+  renderStats(); renderCatalog(); updateTabCounts();
+}
+
+/* ═══ MY BOOKS ═══════════════════════════════════════ */
+function renderBorrowed() {
+  const now  = new Date();
+  const list = document.getElementById('borrowedList');
+  const overdueBanner = document.getElementById('overdueBanner');
+  const overdues = state.borrowed.filter(b=>new Date(b.dueDate)<now);
+
+  overdueBanner.innerHTML = overdues.length
+    ? `<div class="overdue-banner">⚠️ You have <strong>${overdues.length}</strong> overdue book${overdues.length>1?'s':''}. Please return them as soon as possible.</div>`
+    : '';
+
+  if(!state.borrowed.length){
+    list.innerHTML = `<div class="empty">
+      <div class="empty-icon">📭</div>
+      <h3>No books borrowed yet</h3>
+      <p>Head to the <a href="#" onclick="showPage('catalog');return false" style="color:var(--amber)">Catalog</a> to find your next great read.</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = state.borrowed.map((b,i)=>{
+    const book = BOOKS.find(bk=>bk.id===b.bookId);
+    const due  = new Date(b.dueDate);
+    const diff = Math.round((due-now)/86400000);
+    let cls='ok', label=`Due in ${diff} day${diff!==1?'s':''}`;
+    if(diff<=0)  { cls='over'; label=`Overdue by ${Math.abs(diff)} day${Math.abs(diff)!==1?'s':''}`; }
+    else if(diff<=3){ cls='warn'; label=`Due soon — ${diff} day${diff!==1?'s':''}`; }
+
+    return `<div class="borrow-card">
+      <div class="borrow-card-icon" style="background:${book.color}22">${book.emoji}</div>
+      <div class="borrow-card-info">
+        <div class="borrow-card-title">${book.title}</div>
+        <div class="borrow-card-author">${book.author}</div>
+        <div class="borrow-card-who">${b.borrower} · ${b.borrowerId} · Borrowed ${fmt(new Date(b.borrowedDate))}</div>
+      </div>
+      <span class="due-chip ${cls}">${label}</span>
+      <button class="btn-return" onclick="returnBook(${i})">↩ Return</button>
+    </div>`;
+  }).join('');
+}
+
+function returnBook(idx) {
+  const b    = state.borrowed[idx];
+  const book = BOOKS.find(x=>x.id===b.bookId);
+  const h    = state.history.find(x=>x.bookId===b.bookId && !x.returnedDate);
+  if(h) h.returnedDate = new Date().toISOString();
+  state.borrowed.splice(idx,1);
+  save();
+  toast('✅', `"${book.title}" returned successfully`);
+  renderBorrowed(); updateTabCounts();
+}
+
+/* ═══ HISTORY ════════════════════════════════════════ */
+function renderHistory() {
+  const rows = [...state.history].reverse();
+  document.getElementById('histCount').textContent = `${rows.length} record${rows.length!==1?'s':''}`;
+  document.getElementById('histBody').innerHTML = rows.length
+    ? rows.map(h=>`<tr>
+        <td><strong>${h.title}</strong><br><span style="color:var(--ink3);font-size:.76rem">${h.author}</span></td>
+        <td>${h.borrower}<br><span style="color:var(--ink3);font-size:.76rem">${h.borrowerId}</span></td>
+        <td>${fmt(new Date(h.borrowedDate))}</td>
+        <td>${h.returnedDate ? fmt(new Date(h.returnedDate)) : '—'}</td>
+        <td><span class="chip ${h.returnedDate?'done':'active'}">${h.returnedDate?'✓ Returned':'● Active'}</span></td>
+      </tr>`).join('')
+    : `<tr><td colspan="5" style="text-align:center;padding:3rem;color:var(--ink3)">No transaction history yet.</td></tr>`;
+}
+
+/* ═══ TOAST ══════════════════════════════════════════ */
+function toast(icon, msg) {
+  const wrap = document.getElementById('toast-wrap');
+  const el   = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span><button class="toast-close" onclick="dismissToast(this.parentElement)">✕</button>`;
+  wrap.appendChild(el);
+  setTimeout(()=>dismissToast(el), 4000);
+}
+function dismissToast(el) {
+  if(!el.parentElement) return;
+  el.classList.add('out');
+  setTimeout(()=>el.remove(), 260);
+}
+
+/* ═══ UTILS ══════════════════════════════════════════ */
+function fmt(d) {
+  return d.toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'});
+}
+
+/* ═══ EVENTS ═════════════════════════════════════════ */
+document.getElementById('modalOverlay').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closePanel(); closeModal(); } });
+
+// Shake animation auto-clear
+document.querySelectorAll('.form-input').forEach(el=>{
+  el.addEventListener('animationend', ()=>el.classList.remove('error'));
+  el.addEventListener('input', ()=>el.classList.remove('error'));
+});
+
+/* ═══ INIT ═══════════════════════════════════════════ */
+populateFilters();
+renderStats();
+renderCatalog();
+updateTabCounts();
+</script>
+</body>
+</html>
